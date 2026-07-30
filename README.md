@@ -33,6 +33,14 @@ cp .env.example .env   # completa URL y anon key de Supabase
 npm start
 ```
 
+## Android Studio
+
+```bash
+npm run prebuild:android
+```
+
+Abre la carpeta `android/` en Android Studio, o corre `npm run android` con un emulador. Guía completa: [`ANDROID_STUDIO.md`](./ANDROID_STUDIO.md).
+
 ## Setup Supabase (Fase 2)
 
 1. Crea un proyecto en [supabase.com](https://supabase.com).
@@ -57,5 +65,7 @@ npm start
 ## Fases
 
 1. **Fase 1:** entorno, NativeWind, estructura y tabs base
-2. **Fase 2 (actual):** `schema.sql` + RLS + servicios tipados
-3. **Fase 3:** UI completa del Feed de Alertas (flujo SOS, radio, empty states)
+2. **Fase 2:** `schema.sql` + RLS + servicios tipados
+3. **Fase 3:** UI Feed de Alertas (radio, empty state, emitir SOS)
+4. **Auth + Compra Junta:** login/registro/demo, reservas con barra de progreso
+5. Android Studio: prebuild nativo (`ANDROID_STUDIO.md`)

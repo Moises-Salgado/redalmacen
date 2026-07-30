@@ -19,11 +19,12 @@ import 'react-native-reanimated';
 import '../global.css';
 import { Brand } from '@/constants/theme';
 import { useColorScheme } from '@/components/useColorScheme';
+import { AuthProvider } from '@/providers/AuthProvider';
 
 export { ErrorBoundary } from 'expo-router';
 
 export const unstable_settings = {
-  initialRouteName: '(tabs)',
+  initialRouteName: 'index',
 };
 
 SplashScreen.preventAutoHideAsync();
@@ -72,7 +73,11 @@ export default function RootLayout() {
     return null;
   }
 
-  return <RootLayoutNav />;
+  return (
+    <AuthProvider>
+      <RootLayoutNav />
+    </AuthProvider>
+  );
 }
 
 function RootLayoutNav() {
@@ -83,8 +88,10 @@ function RootLayoutNav() {
       value={colorScheme === 'dark' ? RedAlmacenDark : RedAlmacenLight}
     >
       <StatusBar style="dark" />
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
       </Stack>
     </ThemeProvider>
   );

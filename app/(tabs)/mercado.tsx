@@ -4,8 +4,9 @@ export default function MercadoScreen() {
   return (
     <ModulePlaceholder
       pillar="C"
-      title="Marketplace B2B"
-      subtitle="Maquinaria usada, liquidación de stock y técnicos recomendados por la comunidad."
+      title="Marketplace del barrio"
+      subtitle="Vitrinas, congeladoras, liquidación cerca a vencer y técnicos de confianza recomendados por comerciantes como tú."
+      cta="Pronto podrás publicar"
     />
   );
 }

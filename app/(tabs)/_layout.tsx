@@ -1,14 +1,30 @@
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import {
   Package,
   ShieldAlert,
   Store,
   UserRound,
 } from 'lucide-react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { Brand } from '@/constants/theme';
+import { useIsAuthenticated } from '@/providers/AuthProvider';
 
 export default function TabLayout() {
+  const { isAuthenticated, loading } = useIsAuthenticated();
+
+  if (loading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-brand-surface">
+        <ActivityIndicator color={Brand.colors.primary} />
+      </View>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Redirect href="/(auth)/login" />;
+  }
+
   return (
     <Tabs
       screenOptions={{

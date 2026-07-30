@@ -12,7 +12,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "cl.redalmacen.app",
       "infoPlist": {
-        "CFBundleDisplayName": "RedAlmacén"
+        "CFBundleDisplayName": "RedAlmacén",
+        "NSLocationWhenInUseUsageDescription": "RedAlmacén usa tu ubicación para mostrarte alertas de seguridad de comercios vecinos en tu barrio."
       }
     },
     "android": {
@@ -23,7 +24,13 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS",
+        "VIBRATE"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -38,6 +45,12 @@
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
           "backgroundColor": "#0F6B63"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "RedAlmacén usa tu ubicación para alertas de seguridad hiperlocales en tu barrio."
         }
       ]
     ],
