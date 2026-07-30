@@ -1,10 +1,23 @@
+import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { mapMarketplaceItem } from '@/lib/mappers';
 import type { MarketplaceItem } from '@/types';
 
-/**
- * Marketplace B2B: maquinaria, liquidación y servicios.
- */
 export const marketplaceService = {
-  async listByComuna(_comuna: string): Promise<MarketplaceItem[]> {
-    return [];
+  async listByComuna(comuna: string): Promise<MarketplaceItem[]> {
+    if (!isSupabaseConfigured || !supabase) return [];
+
+    const { data, error } = await supabase
+      .from('marketplace_items')
+      .select('*')
+      .eq('comuna', comuna)
+      .eq('status', 'active')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.warn('[marketplaceService.listByComuna]', error.message);
+      return [];
+    }
+
+    return (data ?? []).map(mapMarketplaceItem);
   },
 };

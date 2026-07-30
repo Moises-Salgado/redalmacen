@@ -17,7 +17,10 @@ const DEMO_ALERTS: Alert[] = [
       'Comercio reportó intento de pago con comprobante falso cerca de Av. Principal.',
     latitude: -33.4489,
     longitude: -70.6693,
+    evidencePath: null,
     radiusKm: 3,
+    isActive: true,
+    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
     createdAt: new Date().toISOString(),
   },
   {
@@ -29,7 +32,10 @@ const DEMO_ALERTS: Alert[] = [
       'Individuo preguntando por horarios de cierre en minimarkets del sector.',
     latitude: -33.45,
     longitude: -70.67,
+    evidencePath: null,
     radiusKm: 1,
+    isActive: true,
+    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
     createdAt: new Date().toISOString(),
   },
 ];
