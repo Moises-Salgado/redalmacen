@@ -1,67 +1,79 @@
-import { SymbolView } from 'expo-symbols';
-import { Link, Tabs } from 'expo-router';
-import { Platform, Pressable } from 'react-native';
+import { Tabs } from 'expo-router';
+import {
+  Package,
+  ShieldAlert,
+  Store,
+  UserRound,
+} from 'lucide-react-native';
 
-import Colors from '@/constants/Colors';
-import { useColorScheme } from '@/components/useColorScheme';
-import { useClientOnlyValue } from '@/components/useClientOnlyValue';
+import { Brand } from '@/constants/theme';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme].tint,
-        // Disable the static render of the header on web
-        // to prevent a hydration error in React Navigation v6.
-        headerShown: useClientOnlyValue(false, true),
-      }}>
+        headerShown: true,
+        headerTitleStyle: {
+          fontFamily: 'DMSans_700Bold',
+          fontSize: 18,
+          color: Brand.colors.ink,
+        },
+        headerStyle: {
+          backgroundColor: Brand.colors.surface,
+        },
+        headerShadowVisible: false,
+        tabBarActiveTintColor: Brand.colors.primary,
+        tabBarInactiveTintColor: Brand.colors.muted,
+        tabBarStyle: {
+          backgroundColor: Brand.colors.card,
+          borderTopColor: Brand.colors.border,
+          height: 64,
+          paddingBottom: 8,
+          paddingTop: 6,
+        },
+        tabBarLabelStyle: {
+          fontFamily: 'DMSans_500Medium',
+          fontSize: 11,
+        },
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Tab One',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{
-                ios: 'chevron.left.forwardslash.chevron.right',
-                android: 'code',
-                web: 'code',
-              }}
-              tintColor={color}
-              size={28}
-            />
-          ),
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable style={{ marginRight: 15 }}>
-                {({ pressed }) => (
-                  <SymbolView
-                    name={{ ios: 'info.circle', android: 'info', web: 'info' }}
-                    size={25}
-                    tintColor={Colors[colorScheme].text}
-                    style={{ opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
-            </Link>
+          title: 'Alertas',
+          headerTitle: 'RedAlmacén',
+          tabBarIcon: ({ color, size }) => (
+            <ShieldAlert color={color} size={size} />
           ),
         }}
       />
       <Tabs.Screen
-        name="two"
+        name="compras"
         options={{
-          title: 'Tab Two',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{
-                ios: 'chevron.left.forwardslash.chevron.right',
-                android: 'code',
-                web: 'code',
-              }}
-              tintColor={color}
-              size={28}
-            />
+          title: 'Compras',
+          headerTitle: 'Compra Junta',
+          tabBarIcon: ({ color, size }) => (
+            <Package color={color} size={size} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="mercado"
+        options={{
+          title: 'Mercado',
+          headerTitle: 'Marketplace',
+          tabBarIcon: ({ color, size }) => (
+            <Store color={color} size={size} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="perfil"
+        options={{
+          title: 'Perfil',
+          headerTitle: 'Mi comercio',
+          tabBarIcon: ({ color, size }) => (
+            <UserRound color={color} size={size} />
           ),
         }}
       />
