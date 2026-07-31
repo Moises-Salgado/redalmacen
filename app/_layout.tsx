@@ -20,6 +20,7 @@ import '../global.css';
 import { Brand } from '@/constants/theme';
 import { useColorScheme } from '@/components/useColorScheme';
 import { AuthProvider } from '@/providers/AuthProvider';
+import { GamificationProvider } from '@/providers/GamificationProvider';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -75,7 +76,9 @@ export default function RootLayout() {
 
   return (
     <AuthProvider>
-      <RootLayoutNav />
+      <GamificationProvider>
+        <RootLayoutNav />
+      </GamificationProvider>
     </AuthProvider>
   );
 }
@@ -90,8 +93,23 @@ function RootLayoutNav() {
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
+        <Stack.Screen name="onboarding" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="comercio/[id]"
+          options={{
+            headerShown: true,
+            presentation: 'modal',
+            headerTitleStyle: {
+              fontFamily: 'DMSans_700Bold',
+              fontSize: 17,
+              color: Brand.colors.ink,
+            },
+            headerStyle: { backgroundColor: Brand.colors.surface },
+            headerShadowVisible: false,
+          }}
+        />
       </Stack>
     </ThemeProvider>
   );

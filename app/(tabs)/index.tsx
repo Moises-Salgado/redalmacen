@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import { MapPin } from 'lucide-react-native';
@@ -6,6 +7,7 @@ import { AlertCard } from '@/components/alerts/AlertCard';
 import { AlertsEmptyState } from '@/components/alerts/AlertsEmptyState';
 import { EmitAlertSheet } from '@/components/alerts/EmitAlertSheet';
 import { RadiusSelector } from '@/components/alerts/RadiusSelector';
+import { OnboardingChecklist } from '@/components/home/OnboardingChecklist';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { Brand, type AlertRadiusKm } from '@/constants/theme';
@@ -14,6 +16,7 @@ import {
   formatDistanceLabel,
 } from '@/lib/format';
 import { distanceKm } from '@/lib/geo';
+import { useGamification } from '@/providers/GamificationProvider';
 import type { Alert, AlertType } from '@/types';
 
 const SEED_ALERTS: Alert[] = [
@@ -65,6 +68,8 @@ const SEED_ALERTS: Alert[] = [
 ];
 
 export default function AlertasScreen() {
+  const router = useRouter();
+  const { grant } = useGamification();
   const [radiusKm, setRadiusKm] = useState<AlertRadiusKm>(3);
   const [alerts, setAlerts] = useState<Alert[]>(SEED_ALERTS);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -88,6 +93,7 @@ export default function AlertasScreen() {
     type: AlertType;
     title: string;
     description: string;
+    evidencePath: string | null;
   }) => {
     const created: Alert = {
       id: `local-${Date.now()}`,
@@ -97,13 +103,14 @@ export default function AlertasScreen() {
       description: payload.description,
       latitude: DEMO_ORIGIN.latitude,
       longitude: DEMO_ORIGIN.longitude,
-      evidencePath: null,
+      evidencePath: payload.evidencePath,
       radiusKm,
       isActive: true,
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
       createdAt: new Date().toISOString(),
     };
     setAlerts((prev) => [created, ...prev]);
+    void grant('emit_alert');
   };
 
   return (
@@ -121,13 +128,18 @@ export default function AlertasScreen() {
                   Seguridad del barrio
                 </AppText>
               </View>
-              <Pressable className="flex-row items-center gap-1 rounded-full bg-brand-card px-3 py-2 border border-brand-border">
+              <Pressable
+                onPress={() => router.push('/mapa')}
+                className="flex-row items-center gap-1 rounded-full bg-brand-card px-3 py-2 border border-brand-border"
+              >
                 <MapPin size={14} color={Brand.colors.primary} />
                 <AppText variant="caption" className="text-brand-ink">
                   Tu zona
                 </AppText>
               </Pressable>
             </View>
+
+            <OnboardingChecklist />
 
             <View>
               <AppText variant="label" className="mb-2">

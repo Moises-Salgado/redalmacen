@@ -1,26 +1,12 @@
-import { View } from 'react-native';
-import {
-  AlertTriangle,
-  Banknote,
-  ShieldAlert,
-  Siren,
-  UserRoundSearch,
-} from 'lucide-react-native';
+import { useState } from 'react';
+import { Image, Modal, Pressable, View } from 'react-native';
+import { X } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { ALERT_TYPE_META } from '@/constants/contentIcons';
+import { Brand } from '@/constants/theme';
 import { formatRelativeTimeEs } from '@/lib/format';
-import { ALERT_TYPE_LABELS, type Alert, type AlertType } from '@/types';
-
-const ALERT_META: Record<
-  AlertType,
-  { color: string; Icon: typeof Siren }
-> = {
-  delito_en_curso: { color: '#C81E1E', Icon: Siren },
-  intento_estafa: { color: '#D97706', Icon: ShieldAlert },
-  billete_falso: { color: '#B45309', Icon: Banknote },
-  sospechoso: { color: '#0F6B63', Icon: UserRoundSearch },
-  sos: { color: '#C81E1E', Icon: AlertTriangle },
-};
+import { ALERT_TYPE_LABELS, type Alert } from '@/types';
 
 type Props = {
   alert: Alert;
@@ -31,9 +17,10 @@ type Props = {
  * Tarjeta del feed: tipo claro, distancia y tiempo — cero ruido.
  */
 export function AlertCard({ alert, distanceLabel }: Props) {
-  const meta = ALERT_META[alert.type];
+  const meta = ALERT_TYPE_META[alert.type];
   const Icon = meta.Icon;
   const isUrgent = alert.type === 'sos' || alert.type === 'delito_en_curso';
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   return (
     <View
@@ -75,6 +62,45 @@ export function AlertCard({ alert, distanceLabel }: Props) {
       <AppText variant="body" className="text-[15px] leading-5 text-brand-muted">
         {alert.description}
       </AppText>
+
+      {alert.evidencePath ? (
+        <Pressable
+          onPress={() => setPreviewOpen(true)}
+          className="mt-3 overflow-hidden rounded-xl border border-brand-border"
+        >
+          <Image
+            source={{ uri: alert.evidencePath }}
+            className="h-40 w-full"
+            resizeMode="cover"
+          />
+        </Pressable>
+      ) : null}
+
+      <Modal
+        visible={previewOpen}
+        animationType="fade"
+        transparent
+        onRequestClose={() => setPreviewOpen(false)}
+      >
+        <Pressable
+          onPress={() => setPreviewOpen(false)}
+          className="flex-1 items-center justify-center bg-black/90 px-4"
+        >
+          {alert.evidencePath ? (
+            <Image
+              source={{ uri: alert.evidencePath }}
+              className="h-[70%] w-full"
+              resizeMode="contain"
+            />
+          ) : null}
+          <Pressable
+            onPress={() => setPreviewOpen(false)}
+            className="absolute right-5 top-14 h-10 w-10 items-center justify-center rounded-full bg-white/15"
+          >
+            <X size={20} color={Brand.colors.white} />
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }

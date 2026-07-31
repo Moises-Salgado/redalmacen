@@ -1,14 +1,10 @@
 import * as Haptics from 'expo-haptics';
-import {
-  AlertTriangle,
-  Banknote,
-  ShieldAlert,
-  Siren,
-  UserRoundSearch,
-  X,
-} from 'lucide-react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { Camera, Image as ImageIcon, X } from 'lucide-react-native';
 import { useState } from 'react';
 import {
+  Alert as RNAlert,
+  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -19,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
+import { ALERT_TYPE_META } from '@/constants/contentIcons';
 import { Brand } from '@/constants/theme';
 import { ALERT_TYPE_LABELS, type AlertType } from '@/types';
 
@@ -30,14 +27,6 @@ const EMIT_TYPES: AlertType[] = [
   'sospechoso',
 ];
 
-const TYPE_ICON: Record<AlertType, typeof Siren> = {
-  sos: AlertTriangle,
-  delito_en_curso: Siren,
-  intento_estafa: ShieldAlert,
-  billete_falso: Banknote,
-  sospechoso: UserRoundSearch,
-};
-
 type Props = {
   visible: boolean;
   onClose: () => void;
@@ -45,6 +34,7 @@ type Props = {
     type: AlertType;
     title: string;
     description: string;
+    evidencePath: string | null;
   }) => void;
 };
 
@@ -57,16 +47,54 @@ export function EmitAlertSheet({ visible, onClose, onSubmit }: Props) {
   const [type, setType] = useState<AlertType>('sos');
   const [description, setDescription] = useState('');
   const [sending, setSending] = useState(false);
+  const [evidence, setEvidence] = useState<string | null>(null);
 
   const reset = () => {
     setType('sos');
     setDescription('');
     setSending(false);
+    setEvidence(null);
   };
 
   const handleClose = () => {
     reset();
     onClose();
+  };
+
+  const pickFromCamera = async () => {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) {
+      RNAlert.alert(
+        'Permiso requerido',
+        'Necesitamos acceso a la cámara para tomar la foto de evidencia.',
+      );
+      return;
+    }
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ['images'],
+      quality: 0.6,
+    });
+    if (!result.canceled && result.assets[0]) {
+      setEvidence(result.assets[0].uri);
+    }
+  };
+
+  const pickFromLibrary = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      RNAlert.alert(
+        'Permiso requerido',
+        'Necesitamos acceso a tus fotos para adjuntar la evidencia.',
+      );
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 0.6,
+    });
+    if (!result.canceled && result.assets[0]) {
+      setEvidence(result.assets[0].uri);
+    }
   };
 
   const handleSubmit = async () => {
@@ -84,6 +112,7 @@ export function EmitAlertSheet({ visible, onClose, onSubmit }: Props) {
       type,
       title: ALERT_TYPE_LABELS[type],
       description: trimmed,
+      evidencePath: evidence,
     });
     reset();
     onClose();
@@ -125,7 +154,7 @@ export function EmitAlertSheet({ visible, onClose, onSubmit }: Props) {
           >
             {EMIT_TYPES.map((item) => {
               const selected = type === item;
-              const Icon = TYPE_ICON[item];
+              const Icon = ALERT_TYPE_META[item].Icon;
               const isSos = item === 'sos';
               return (
                 <Pressable
@@ -174,6 +203,47 @@ export function EmitAlertSheet({ visible, onClose, onSubmit }: Props) {
               ? 'Escribe al menos 8 caracteres para enviar'
               : `${description.trim().length}/280`}
           </AppText>
+
+          <AppText variant="label" className="mb-2">
+            Foto de evidencia (opcional)
+          </AppText>
+          {evidence ? (
+            <View className="mb-4 flex-row items-center gap-3">
+              <Image
+                source={{ uri: evidence }}
+                className="h-16 w-16 rounded-xl"
+                resizeMode="cover"
+              />
+              <Pressable
+                onPress={() => setEvidence(null)}
+                className="flex-row items-center gap-1.5 rounded-full border border-brand-border bg-brand-surface px-3 py-1.5"
+              >
+                <X size={14} color={Brand.colors.muted} />
+                <AppText variant="caption">Quitar</AppText>
+              </Pressable>
+            </View>
+          ) : (
+            <View className="mb-4 flex-row gap-2">
+              <Pressable
+                onPress={pickFromCamera}
+                className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-brand-border bg-brand-surface px-3 py-3"
+              >
+                <Camera size={18} color={Brand.colors.ink} />
+                <AppText variant="caption" className="text-brand-ink">
+                  Cámara
+                </AppText>
+              </Pressable>
+              <Pressable
+                onPress={pickFromLibrary}
+                className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-brand-border bg-brand-surface px-3 py-3"
+              >
+                <ImageIcon size={18} color={Brand.colors.ink} />
+                <AppText variant="caption" className="text-brand-ink">
+                  Galería
+                </AppText>
+              </Pressable>
+            </View>
+          )}
 
           <AppButton
             label={type === 'sos' ? 'Enviar SOS ahora' : 'Avisar a la red'}

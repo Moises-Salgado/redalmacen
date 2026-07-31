@@ -132,6 +132,111 @@ export interface Review {
   createdAt: string;
 }
 
+/**
+ * Gamificación y comunidad — capa cliente (aún sin tabla dedicada en
+ * schema.sql). Pensada para persistirse local/AsyncStorage primero y
+ * migrar a Supabase cuando el modelo social se consolide.
+ */
+export type GamificationActionId =
+  | 'emit_alert'
+  | 'join_compra'
+  | 'publish_item'
+  | 'get_verified'
+  | 'write_review'
+  | 'receive_5_star'
+  | 'react_post'
+  | 'create_post'
+  | 'comment_post'
+  | 'follow_merchant'
+  | 'daily_open';
+
+export interface GamificationStats {
+  alertsEmitted: number;
+  comprasJoined: number;
+  itemsPublished: number;
+  reviewsWritten: number;
+  fiveStarReceived: number;
+  communityActions: number;
+  verified: boolean;
+}
+
+export interface GamificationHistoryEntry {
+  id: string;
+  action: GamificationActionId;
+  points: number;
+  at: string;
+}
+
+export interface GamificationStreak {
+  count: number;
+  lastActiveDate: string | null;
+}
+
+export interface GamificationState {
+  points: number;
+  history: GamificationHistoryEntry[];
+  unlockedBadgeIds: string[];
+  stats: GamificationStats;
+  streak: GamificationStreak;
+}
+
+export type CommunityPostKind =
+  | 'alert_win'
+  | 'compra_milestone'
+  | 'marketplace'
+  | 'achievement'
+  | 'review'
+  | 'post';
+
+export interface CommunityReaction {
+  emoji: string;
+  count: number;
+  reactedByMe: boolean;
+}
+
+export interface CommunityComment {
+  id: string;
+  authorName: string;
+  authorAvatarColor: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface CommunityMedia {
+  uri: string;
+  type: 'image' | 'video';
+}
+
+export interface CommunityPost {
+  id: string;
+  kind: CommunityPostKind;
+  authorName: string;
+  authorComuna: string;
+  authorAvatarColor: string;
+  /** Si el post está atado a un comercio, permite abrir su perfil y calificarlo. */
+  merchantId?: string;
+  /** Para posts kind='alert_win': mismo tipo de alerta que en la pestaña Alertas, así el ícono coincide. */
+  alertType?: AlertType;
+  /** Para posts kind='marketplace': mismo tipo de aviso que en Mercado, así el ícono coincide. */
+  marketplaceKind?: MarketplaceKind;
+  title: string;
+  body: string;
+  media?: CommunityMedia;
+  createdAt: string;
+  reactions: CommunityReaction[];
+  comments: CommunityComment[];
+  isMine?: boolean;
+}
+
+export interface LeaderboardEntry {
+  merchantId: string;
+  businessName: string;
+  comuna: string;
+  points: number;
+  levelName: string;
+  isMe?: boolean;
+}
+
 /** Progreso visual Compra Junta (0–1). */
 export function groupPurchaseProgress(purchase: GroupPurchase): number {
   if (purchase.targetUnits <= 0) return 0;
@@ -158,3 +263,15 @@ export const MERCHANT_CATEGORY_LABELS: Record<MerchantCategory, string> = {
   carniceria: 'Carnicería',
   otro: 'Otro comercio',
 };
+
+export const MARKETPLACE_KIND_LABELS: Record<MarketplaceKind, string> = {
+  machinery: 'Maquinaria',
+  stock_liquidation: 'Liquidación',
+  service: 'Servicios',
+};
+
+export const MARKETPLACE_KINDS: MarketplaceKind[] = [
+  'machinery',
+  'stock_liquidation',
+  'service',
+];

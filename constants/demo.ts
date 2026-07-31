@@ -1,4 +1,4 @@
-import type { GroupPurchase, Merchant } from '@/types';
+import type { GroupPurchase, MarketplaceItem, Merchant } from '@/types';
 
 /** Comercio demo — Santiago, listo para explorar sin backend. */
 export const DEMO_MERCHANT: Merchant = {
@@ -50,7 +50,8 @@ export const DEMO_PURCHASES: GroupPurchase[] = [
     id: 'gp-demo-2',
     createdBy: 'supplier-demo',
     title: 'Azúcar granulada 1 kg',
-    description: 'Sacos equivalentes en cajas de 10 kg. Precio fábrica si llegamos a la meta.',
+    description:
+      'Sacos equivalentes en cajas de 10 kg. Precio fábrica si llegamos a la meta.',
     supplierName: 'Iansa Foodservice',
     productName: 'Azúcar 1 kg',
     region: 'Metropolitana',
@@ -89,5 +90,98 @@ export const DEMO_PURCHASES: GroupPurchase[] = [
     closesAt: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString(),
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
+  },
+];
+
+export const DEMO_MARKETPLACE: MarketplaceItem[] = [
+  {
+    id: 'mk-demo-1',
+    sellerId: 'demo-merchant-2',
+    kind: 'machinery',
+    title: 'Vitrina refrigerada 1.20 m',
+    description:
+      'Usada 2 años, funciona perfecto. Ideal para lácteos y embutidos. Retiro en local.',
+    priceClp: 280000,
+    region: 'Metropolitana',
+    comuna: 'Maipú',
+    latitude: -33.512,
+    longitude: -70.76,
+    imagePaths: [],
+    status: 'active',
+    expiresAt: null,
+    createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'mk-demo-2',
+    sellerId: 'demo-merchant-3',
+    kind: 'stock_liquidation',
+    title: 'Yogures — lote cerca a vencer',
+    description:
+      '48 unidades, vencen en 6 días. Precio de liquidación para mover rápido.',
+    priceClp: 35000,
+    region: 'Metropolitana',
+    comuna: 'Maipú',
+    latitude: -33.508,
+    longitude: -70.755,
+    imagePaths: [],
+    status: 'active',
+    expiresAt: new Date(Date.now() + 6 * 24 * 60 * 60 * 1000).toISOString(),
+    createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+    updatedAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'mk-demo-3',
+    sellerId: 'demo-merchant-4',
+    kind: 'service',
+    title: 'Técnico refrigeración — Juan P.',
+    description:
+      'Arregla vitrinas y congeladoras. Disponible Maipú / Cerrillos. Respuesta el mismo día.',
+    priceClp: 25000,
+    region: 'Metropolitana',
+    comuna: 'Maipú',
+    latitude: null,
+    longitude: null,
+    imagePaths: [],
+    status: 'active',
+    expiresAt: null,
+    createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+    updatedAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'mk-demo-4',
+    sellerId: 'demo-merchant-5',
+    kind: 'machinery',
+    title: 'Balanza digital 30 kg',
+    description:
+      'Con ticket. Poco uso. Incluye fuente. Coordinamos por WhatsApp del comercio.',
+    priceClp: 65000,
+    region: 'Metropolitana',
+    comuna: 'Maipú',
+    latitude: -33.515,
+    longitude: -70.748,
+    imagePaths: [],
+    status: 'active',
+    expiresAt: null,
+    createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+    updatedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'mk-demo-5',
+    sellerId: 'demo-merchant-6',
+    kind: 'stock_liquidation',
+    title: 'Snacks surtidos — 10 cajas',
+    description:
+      'Mix papas y nachos. Fecha corta. Perfecto si tienes buen flujo de fin de semana.',
+    priceClp: 89000,
+    region: 'Metropolitana',
+    comuna: 'Maipú',
+    latitude: -33.505,
+    longitude: -70.75,
+    imagePaths: [],
+    status: 'active',
+    expiresAt: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(),
+    createdAt: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+    updatedAt: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
   },
 ];

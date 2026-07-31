@@ -7,11 +7,13 @@ import { ReserveSheet } from '@/components/purchases/ReserveSheet';
 import { AppText } from '@/components/ui/AppText';
 import { Brand } from '@/constants/theme';
 import { useAuth } from '@/providers/AuthProvider';
+import { useGamification } from '@/providers/GamificationProvider';
 import { purchasesService } from '@/services/purchases';
 import type { GroupPurchase } from '@/types';
 
 export default function ComprasScreen() {
   const { merchant, isDemo } = useAuth();
+  const { grant } = useGamification();
   const comuna = merchant?.comuna ?? 'Maipú';
   const [items, setItems] = useState<GroupPurchase[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -85,6 +87,7 @@ export default function ComprasScreen() {
           const result = await purchasesService.reserve(selected.id, units);
           if (result.ok) {
             await load();
+            void grant('join_compra');
           }
           return result;
         }}

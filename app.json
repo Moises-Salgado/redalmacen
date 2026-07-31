@@ -52,7 +52,16 @@
         {
           "locationWhenInUsePermission": "RedAlmacén usa tu ubicación para alertas de seguridad hiperlocales en tu barrio."
         }
-      ]
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "RedAlmacén usa tus fotos para adjuntar evidencia a alertas y publicaciones.",
+          "cameraPermission": "RedAlmacén usa la cámara para tomar fotos de evidencia en alertas.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true

@@ -1,17 +1,38 @@
-import { Redirect, Tabs } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Redirect, Tabs, useSegments } from 'expo-router';
 import {
+  MapPin,
   Package,
   ShieldAlert,
   Store,
   UserRound,
+  Users,
 } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { Brand } from '@/constants/theme';
 import { useIsAuthenticated } from '@/providers/AuthProvider';
 
+const COMMUNITY_VISITED_KEY = 'redalmacen.community.visited';
+
 export default function TabLayout() {
   const { isAuthenticated, loading } = useIsAuthenticated();
+  const segments = useSegments();
+  const [hasUnseenCommunity, setHasUnseenCommunity] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem(COMMUNITY_VISITED_KEY).then((v) => {
+      if (v !== '1') setHasUnseenCommunity(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (segments[segments.length - 1] === 'comunidad' && hasUnseenCommunity) {
+      setHasUnseenCommunity(false);
+      void AsyncStorage.setItem(COMMUNITY_VISITED_KEY, '1');
+    }
+  }, [segments, hasUnseenCommunity]);
 
   if (loading) {
     return (
@@ -60,6 +81,34 @@ export default function TabLayout() {
           headerTitle: 'RedAlmacén',
           tabBarIcon: ({ color, size }) => (
             <ShieldAlert color={color} size={size} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="mapa"
+        options={{
+          title: 'Mapa',
+          headerTitle: 'Comercios alrededor',
+          tabBarIcon: ({ color, size }) => (
+            <MapPin color={color} size={size} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="comunidad"
+        options={{
+          title: 'Comunidad',
+          headerTitle: 'Comunidad del barrio',
+          tabBarIcon: ({ color, size }) => (
+            <View>
+              <Users color={color} size={size} />
+              {hasUnseenCommunity ? (
+                <View
+                  className="absolute rounded-full bg-brand-sos"
+                  style={{ top: -2, right: -3, width: 8, height: 8 }}
+                />
+              ) : null}
+            </View>
           ),
         }}
       />

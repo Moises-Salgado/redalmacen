@@ -11,6 +11,7 @@
     "expo-constants": "~57.0.8",
     "expo-font": "~57.0.1",
     "expo-haptics": "~57.0.1",
+    "expo-image-picker": "~57.0.7",
     "expo-linking": "~57.0.4",
     "expo-location": "~57.0.7",
     "expo-router": "~57.0.9",
@@ -18,6 +19,7 @@
     "expo-status-bar": "~57.0.1",
     "expo-symbols": "~57.0.1",
     "expo-system-ui": "~57.0.2",
+    "expo-video": "~57.0.2",
     "expo-web-browser": "~57.0.2",
     "lucide-react-native": "^1.28.0",
     "nativewind": "^4.2.6",
@@ -40,8 +42,11 @@
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
+    "android:win": "scripts\\run-android.cmd",
     "android:studio": "expo prebuild --platform android && expo run:android",
+    "android:fix": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/patch-android-gradle.ps1",
     "prebuild:android": "expo prebuild --platform android",
+    "postinstall": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/patch-android-gradle.ps1",
     "ios": "expo run:ios",
     "web": "expo start --web"
   },

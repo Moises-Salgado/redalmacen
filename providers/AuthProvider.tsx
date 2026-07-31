@@ -13,6 +13,7 @@ import {
 import { DEMO_MERCHANT } from '@/constants/demo';
 import { mapMerchant } from '@/lib/mappers';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { merchantsService } from '@/services/merchants';
 import type { Merchant } from '@/types';
 
 const DEMO_SESSION_KEY = 'redalmacen.demo.session';
@@ -33,6 +34,7 @@ type AuthContextValue = {
   signInDemo: () => Promise<void>;
   signOut: () => Promise<void>;
   refreshMerchant: () => Promise<void>;
+  setMerchantLocal: (merchant: Merchant | null) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -55,9 +57,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isDemo, setIsDemo] = useState(false);
   const [loading, setLoading] = useState(true);
 
+  const setMerchantLocal = useCallback((next: Merchant | null) => {
+    setMerchant(next);
+  }, []);
+
   const refreshMerchant = useCallback(async () => {
     if (isDemo) {
-      setMerchant(DEMO_MERCHANT);
+      const stored = await merchantsService.getForUser(
+        DEMO_MERCHANT.userId,
+        true,
+      );
+      setMerchant(stored ?? DEMO_MERCHANT);
       return;
     }
     if (!session?.user) {
@@ -77,7 +87,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (demoFlag === '1') {
           if (!mounted) return;
           setIsDemo(true);
-          setMerchant(DEMO_MERCHANT);
+          const stored = await merchantsService.getForUser(
+            DEMO_MERCHANT.userId,
+            true,
+          );
+          setMerchant(stored ?? DEMO_MERCHANT);
           setSession(null);
           return;
         }
@@ -103,15 +117,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
     }
 
-    const { data: sub } = supabase.auth.onAuthStateChange(async (_event, next) => {
-      setIsDemo(false);
-      setSession(next);
-      if (next?.user) {
-        setMerchant(await fetchMerchant(next.user.id));
-      } else {
-        setMerchant(null);
-      }
-    });
+    const { data: sub } = supabase.auth.onAuthStateChange(
+      async (_event, next) => {
+        setIsDemo(false);
+        setSession(next);
+        if (next?.user) {
+          setMerchant(await fetchMerchant(next.user.id));
+        } else {
+          setMerchant(null);
+        }
+      },
+    );
 
     return () => {
       mounted = false;
@@ -129,7 +145,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!supabase) {
       return { error: 'Configura Supabase en .env o usa el modo demo.' };
     }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
     if (error) return { error: error.message };
     await AsyncStorage.removeItem(DEMO_SESSION_KEY);
     setIsDemo(false);
@@ -158,7 +177,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await AsyncStorage.setItem(DEMO_SESSION_KEY, '1');
     setIsDemo(true);
     setSession(null);
-    setMerchant(DEMO_MERCHANT);
+    const stored = await merchantsService.getForUser(DEMO_MERCHANT.userId, true);
+    setMerchant(stored ?? DEMO_MERCHANT);
   }, []);
 
   const signOut = useCallback(async () => {
@@ -184,6 +204,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInDemo,
       signOut,
       refreshMerchant,
+      setMerchantLocal,
     }),
     [
       session,
@@ -195,6 +216,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInDemo,
       signOut,
       refreshMerchant,
+      setMerchantLocal,
     ],
   );
 
@@ -209,7 +231,6 @@ export function useAuth() {
   return ctx;
 }
 
-/** True si hay sesión real o demo activa. */
 export function useIsAuthenticated() {
   const { session, isDemo, loading } = useAuth();
   return { isAuthenticated: Boolean(session) || isDemo, loading };

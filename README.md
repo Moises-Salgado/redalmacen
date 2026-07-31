@@ -68,4 +68,6 @@ Abre la carpeta `android/` en Android Studio, o corre `npm run android` con un e
 2. **Fase 2:** `schema.sql` + RLS + servicios tipados
 3. **Fase 3:** UI Feed de Alertas (radio, empty state, emitir SOS)
 4. **Auth + Compra Junta:** login/registro/demo, reservas con barra de progreso
-5. Android Studio: prebuild nativo (`ANDROID_STUDIO.md`)
+5. **Marketplace:** filtros, detalle, publicar avisos (maquinaria / liquidación / servicios)
+6. **Alta/verificación de comercio:** e-RUT + patente comercial (Pilar D)
+7. Android Studio: scripts Windows + guía (`ANDROID_STUDIO.md`)
